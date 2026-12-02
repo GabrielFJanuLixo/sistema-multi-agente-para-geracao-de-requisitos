@@ -1,0 +1,40 @@
+# Sobe o sistema inteiro (back + front):  docker compose up --build
+# Requer o repositório do front clonado ao lado deste (../front-end).
+# Front: http://localhost:3000   |   API: http://localhost:8000/docs
+services:
+  back:
+    build: .
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/database.db
+      CHECKPOINT_DB_PATH: /data/checkpoints.db
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no arquivo .env}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - dados:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  front:
+    build: ../front-end   # repositório do front clonado ao lado deste
+    environment:
+      # O front chama o back pelo nome do serviço, dentro da rede do compose.
+      BACKEND_URL: http://back:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      back:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dados:
