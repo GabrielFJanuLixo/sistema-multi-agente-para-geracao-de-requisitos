@@ -4,13 +4,14 @@
 services:
   back:
     build: .
+    # SECRET_KEY e GOOGLE_API_KEY vêm direto do arquivo .env (não do terminal).
+    env_file:
+      - .env
     environment:
       DATABASE_URL: sqlite+aiosqlite:////data/database.db
       CHECKPOINT_DB_PATH: /data/checkpoints.db
-      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no arquivo .env}
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: 30
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       CORS_ORIGINS: http://localhost:3000
     ports:
       - "8000:8000"

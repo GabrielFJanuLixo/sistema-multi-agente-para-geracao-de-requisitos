@@ -29,3 +29,12 @@ Parar: `docker compose down` (os dados continuam no volume `dados`). Apagar tamb
 | `docker-compose.yml` | Sobe os dois serviços, espera o back ficar saudável antes do front e guarda os bancos SQLite no volume `dados`. |
 
 O navegador só fala com o front (`/api/*`); o front repassa ao back pelo nome do serviço (`BACKEND_URL=http://back:8000`), sem CORS.
+
+### Criar um administrador (banco novo)
+
+Num banco novo todo usuário cadastrado é comum. Para ter um admin (criar/editar agentes), cadastre-se
+pela tela e promova o usuário (troque `SEU_USUARIO`):
+
+```bash
+docker compose exec back python -c "import sqlite3;c=sqlite3.connect('/data/database.db');c.execute(\"update users set role='ADMIN' where username='SEU_USUARIO'\");c.commit()"
+```
