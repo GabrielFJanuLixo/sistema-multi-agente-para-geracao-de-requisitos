@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from multi_agent_chat.core.database import get_session
@@ -38,6 +38,13 @@ class UserRepository:
     async def find_by_email(self, email: str) -> User | None:
         db_user = await self.session.scalar(select(User).where(User.email == email))
         return db_user
+
+    async def find_by_login(self, login: str) -> User | None:
+        # Usuário exato tem prioridade; senão tenta o e-mail sem diferenciar maiúsculas.
+        db_user = await self.find_by_username(login)
+        if db_user:
+            return db_user
+        return await self.session.scalar(select(User).where(func.lower(User.email) == login.strip().lower()))
 
     async def update(self, db_obj: User, update_data: dict) -> User:
         for field, value in update_data.items():
